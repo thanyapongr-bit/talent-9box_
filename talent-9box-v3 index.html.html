@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Talent 9-Box · HR Assessment Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f5f4f0;--s1:#eeedea;--s2:#fff;--s3:#fafaf8;
+  --tp:#1a1918;--ts:#5c5b58;--tm:#8a8985;
+  --bd:rgba(0,0,0,.09);--bds:rgba(0,0,0,.18);--r:8px;
+  --ac:#185FA5;--ac-bg:#E6F1FB;--ac-t:#042C53;
+  --su:#3B6D11;--su-bg:#EAF3DE;--da:#A32D2D;--da-bg:#FCEBEB;--wa:#BA7517;--wa-bg:#FAEEDA;
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--tp);font-size:14px;line-height:1.5;min-height:100vh;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--s2);border:1px solid var(--bd);box-shadow:0 4px 20px rgba(0,0,0,.12);border-radius:10px;padding:12px 18px;font-size:13px;font-weight:500;display:none;z-index:999;align-items:center;gap:8px;max-width:340px;}
+.toast.show{display:flex;}
+.hdr{position:fixed;top:0;left:0;right:0;height:56px;background:var(--s2);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 24px;z-index:100;gap:12px;}
+.logo-box{width:32px;height:32px;background:var(--ac);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0;}
+.logo-text{font-size:15px;font-weight:600;} .logo-sub{font-size:12px;color:var(--tm);margin-left:3px;}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.emp-chip{font-size:12px;color:var(--ts);background:var(--s1);padding:4px 10px;border-radius:20px;}
+.layout{display:flex;padding-top:56px;min-height:100vh;}
+.sidebar{width:220px;background:var(--s2);border-right:1px solid var(--bd);position:fixed;top:56px;bottom:0;left:0;padding:20px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
+.nav-s{font-size:11px;font-weight:600;color:var(--tm);letter-spacing:.05em;text-transform:uppercase;padding:12px 12px 6px;margin-top:8px;}
+.nav-s:first-child{margin-top:0;}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r);cursor:pointer;font-size:13px;font-weight:500;color:var(--ts);border:none;background:none;width:100%;text-align:left;transition:all .12s;font-family:inherit;}
+.nav-btn:hover{background:var(--s1);color:var(--tp);} .nav-btn.active{background:var(--ac-bg);color:var(--ac-t);}
+.nav-btn i{font-size:16px;}
+.content{margin-left:220px;flex:1;padding:36px 40px;max-width:900px;}
+.pg-title{font-size:20px;font-weight:600;margin-bottom:4px;}
+.pg-sub{font-size:13px;color:var(--tm);margin-bottom:28px;}
+.tab-content{display:none;} .tab-content.active{display:block;}
+.card{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:20px 24px;margin-bottom:20px;}
+.card-ttl{font-size:14px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.slabel{font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.div{border-top:1px solid var(--bd);margin:18px 0;}
+input[type=text],select{width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:var(--r);background:var(--s2);color:var(--tp);font-size:14px;font-family:inherit;outline:none;transition:border-color .15s;}
+input[type=text]:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(24,95,165,.1);}
+input::placeholder{color:var(--tm);}
+
+/* Step indicator */
+.step-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+
+/* Company select card */
+.co-select-wrap{position:relative;}
+.co-select{width:100%;padding:11px 14px;border:1.5px solid var(--bd);border-radius:10px;background:var(--s2);color:var(--tp);font-size:14px;font-family:inherit;outline:none;cursor:pointer;appearance:none;transition:all .15s;}
+.co-select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(24,95,165,.1);}
+.co-select-arrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--tm);pointer-events:none;font-size:16px;}
+.co-status{margin-top:12px;padding:10px 14px;border-radius:10px;display:flex;align-items:center;gap:10px;font-size:13px;}
+.co-status.has-data{background:var(--su-bg);color:var(--su);}
+.co-status.no-data{background:var(--wa-bg);color:var(--wa);}
+.co-status.no-co{background:var(--s1);color:var(--tm);}
+.co-upload-btn{margin-left:auto;padding:5px 12px;border-radius:20px;border:1px solid;cursor:pointer;font-size:12px;font-weight:500;font-family:inherit;transition:all .12s;white-space:nowrap;}
+.co-upload-btn.upload{border-color:var(--wa);color:var(--wa);background:rgba(186,117,23,.08);}
+.co-upload-btn.upload:hover{background:var(--wa-bg);}
+.co-upload-btn.re-upload{border-color:var(--su);color:var(--su);background:rgba(59,109,17,.08);}
+.co-upload-btn.re-upload:hover{background:var(--su-bg);}
+
+/* Integrated search */
+.search-integrated{background:var(--ac-bg);border:1px solid rgba(24,95,165,.15);border-radius:10px;padding:14px 16px;margin-bottom:16px;}
+.search-intg-label{font-size:12px;font-weight:600;color:var(--ac-t);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.emp-sw{position:relative;}
+.emp-si{width:100%;padding:10px 40px 10px 14px;border:1px solid rgba(24,95,165,.25);border-radius:var(--r);font-size:14px;background:var(--s2);color:var(--tp);font-family:inherit;outline:none;transition:border-color .15s;}
+.emp-si:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(24,95,165,.12);}
+.emp-si::placeholder{color:var(--tm);}
+.emp-si-ic{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--tm);font-size:18px;pointer-events:none;}
+.emp-dd{background:var(--s2);border:1px solid var(--bd);border-radius:10px;margin-top:6px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.1);max-height:260px;overflow-y:auto;}
+.emp-dd.show{display:block;}
+.emp-opt{padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:background .1s;border-bottom:0.5px solid var(--bd);}
+.emp-opt:last-child{border-bottom:none;} .emp-opt:hover{background:var(--s1);}
+.emp-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;}
+.emp-id{font-size:11px;font-weight:600;color:var(--ac-t);background:var(--ac-bg);padding:2px 7px;border-radius:8px;}
+.emp-name{font-size:13px;font-weight:500;color:var(--tp);}
+.emp-sub{font-size:11px;color:var(--tm);margin-top:2px;}
+.sel-bar{background:rgba(24,95,165,.08);border:1px solid rgba(24,95,165,.2);border-radius:8px;padding:10px 14px;margin-top:10px;display:none;align-items:center;gap:10px;}
+.sel-bar.show{display:flex;}
+.sel-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;background:var(--ac);color:#fff;}
+.or-divider{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:12px;color:var(--tm);}
+.or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:var(--bd);}
+
+/* Level cards */
+.lvl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.lvl-card{border-radius:12px;padding:14px 8px 12px;cursor:pointer;text-align:center;transition:all .18s cubic-bezier(.34,1.56,.64,1);position:relative;border:1.5px solid transparent;user-select:none;}
+.lvl-card:hover{transform:translateY(-3px);}
+.lvl-card.sel{transform:translateY(-3px);}
+.lvl-card .tier{position:absolute;top:8px;right:9px;font-size:9px;font-weight:700;opacity:.55;}
+.lvl-card .lv-icon{font-size:24px;display:block;margin-bottom:8px;}
+.lvl-card .lv-name{font-size:11px;font-weight:700;line-height:1.35;}
+.lvl-card .lv-eng{font-size:10px;font-weight:400;opacity:.6;margin-top:3px;line-height:1.3;}
+.lvl-hint{display:flex;justify-content:space-between;margin-top:8px;padding:0 2px;}
+.lvl-hint span{font-size:11px;color:var(--tm);}
+
+/* Rating */
+.rating-wrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.rating-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.zrow{display:flex;gap:5px;}
+.zp{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;}
+.rbtns{display:flex;gap:5px;margin-bottom:10px;}
+.rb{flex:1;height:40px;border-radius:var(--r);border:1px solid var(--bd);cursor:pointer;font-size:15px;font-weight:600;transition:all .12s;font-family:inherit;}
+.rb:hover{transform:translateY(-1px);} .rb.sel{color:#fff;border-color:transparent;transform:translateY(-1px);}
+.def{border-radius:10px;padding:12px 16px;display:none;margin-top:4px;}
+.def-row{display:flex;align-items:center;gap:10px;margin-bottom:5px;}
+.def-num{font-size:22px;font-weight:700;} .def-nm{font-size:13px;font-weight:600;}
+.def-zt{font-size:11px;padding:2px 8px;border-radius:20px;margin-left:auto;font-weight:600;}
+.def-desc{font-size:12px;line-height:1.65;margin-bottom:8px;}
+.def-tags{display:flex;flex-wrap:wrap;gap:5px;}
+.def-tag{font-size:11px;padding:3px 8px;border-radius:20px;border:1px solid;}
+
+/* Buttons */
+.btn{padding:9px 18px;border-radius:var(--r);cursor:pointer;font-size:14px;font-weight:500;font-family:inherit;border:none;transition:all .12s;display:inline-flex;align-items:center;gap:7px;}
+.btn-primary{background:var(--ac);color:#fff;} .btn-primary:hover{background:#0e4a82;}
+.btn-save{width:100%;padding:13px;font-size:15px;font-weight:600;justify-content:center;margin-top:20px;}
+.btn-ghost{background:var(--s1);color:var(--tp);border:1px solid var(--bd);} .btn-ghost:hover{background:var(--s2);border-color:var(--bds);}
+.btn-sm{font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--bd);cursor:pointer;background:transparent;color:var(--ts);font-family:inherit;display:inline-flex;align-items:center;gap:4px;transition:all .12s;}
+.btn-sm:hover{background:var(--s1);}
+.btn-sm.del{color:var(--da);} .btn-sm.del:hover{background:var(--da-bg);border-color:rgba(162,45,45,.3);}
+.btn-sm.info{color:var(--ac);} .btn-sm.info:hover{background:var(--ac-bg);border-color:rgba(24,95,165,.3);}
+
+/* Stats */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.stat-card{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;}
+.stat-num{font-size:26px;font-weight:700;} .stat-lbl{font-size:11px;color:var(--tm);margin-top:3px;}
+
+/* 9-Box */
+.ovwrap{display:flex;gap:8px;}
+.ovaxis-y{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;color:var(--tm);display:flex;align-items:center;gap:4px;}
+.ovinner{flex:1;}
+.ovg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+.ovc{border-radius:10px;padding:10px 12px;min-height:100px;display:flex;flex-direction:column;}
+.ovc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.ovc-th{font-size:11px;font-weight:700;line-height:1.3;} .ovc-en{font-size:10px;opacity:.7;margin-top:1px;}
+.ovc-cnt{font-size:11px;font-weight:700;background:rgba(0,0,0,.13);border-radius:10px;padding:1px 7px;}
+.ovc-emps{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;flex:1;}
+.echip{font-size:10px;background:rgba(255,255,255,.65);border-radius:7px;padding:3px 7px;display:inline-flex;align-items:center;gap:3px;line-height:1.4;}
+.ec-av{width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;flex-shrink:0;}
+.ovaxis-x{display:flex;justify-content:space-around;font-size:11px;color:var(--tm);padding:5px 0;}
+.export-row{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap;}
+
+/* Company Data Cards */
+.co-data-card{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:16px 20px;margin-bottom:12px;display:flex;align-items:center;gap:14px;}
+.co-data-av{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.co-data-info{flex:1;min-width:0;}
+.co-data-name{font-size:14px;font-weight:600;color:var(--tp);margin-bottom:3px;}
+.co-data-stat{font-size:12px;display:flex;align-items:center;gap:6px;}
+.co-data-actions{display:flex;gap:6px;flex-shrink:0;}
+.co-upload-zone{border:1.5px dashed var(--bds);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:all .15s;margin-top:12px;}
+.co-upload-zone:hover{border-color:var(--ac);background:var(--ac-bg);}
+.co-upload-zone i{font-size:22px;color:var(--tm);display:block;margin-bottom:6px;}
+.co-upload-zone p{font-size:13px;color:var(--ts);margin-bottom:2px;}
+.co-upload-zone small{font-size:11px;color:var(--tm);}
+.emp-data-table{border-radius:10px;overflow:hidden;border:1px solid var(--bd);margin-top:12px;}
+table.edt{width:100%;border-collapse:collapse;font-size:12px;}
+.edt th{font-size:11px;font-weight:600;color:var(--tm);text-align:left;padding:8px 12px;border-bottom:1px solid var(--bd);background:var(--s1);}
+.edt td{padding:7px 12px;border-bottom:0.5px solid var(--bd);color:var(--tp);}
+.edt tbody tr:last-child td{border-bottom:none;}
+
+/* Admin table */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--bd);}
+table.atbl{width:100%;border-collapse:collapse;min-width:680px;}
+.atbl th{font-size:11px;font-weight:600;color:var(--tm);text-align:left;padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--s1);}
+.atbl td{font-size:13px;padding:10px 14px;border-bottom:0.5px solid var(--bd);vertical-align:middle;}
+.atbl tbody tr:last-child td{border-bottom:none;} .atbl tbody tr:hover td{background:var(--s3);}
+.bb{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap;}
+.empty{text-align:center;padding:40px;color:var(--tm);}
+.empty i{font-size:36px;display:block;margin-bottom:12px;opacity:.35;}
+.filter-row{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.filter-row label{font-size:13px;color:var(--ts);white-space:nowrap;font-weight:500;}
+.filter-row select{max-width:200px;}
+.edit-panel{display:none;background:var(--ac-bg);border:2px solid rgba(24,95,165,.25);border-radius:14px;padding:20px 24px;margin-bottom:20px;}
+.edit-ttl{font-size:14px;font-weight:600;color:var(--ac-t);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+
+/* Settings */
+.zone-hdr{font-size:11px;font-weight:600;padding:5px 10px;border-radius:6px;margin:14px 0 8px;display:inline-block;}
+.def-item{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin-bottom:10px;}
+.def-item-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.sc-badge{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.def-flds{display:flex;flex-direction:column;gap:8px;}
+.def-fr{display:flex;align-items:flex-start;gap:10px;}
+.def-fl{font-size:11px;color:var(--tm);white-space:nowrap;padding-top:9px;min-width:50px;}
+.def-fi{flex:1;} .def-fi input{font-size:13px;}
+.bl-row{display:flex;flex-direction:column;gap:6px;flex:1;}
+.bl-inp{display:flex;align-items:center;gap:7px;}
+.bl-dot{font-size:16px;color:var(--tm);flex-shrink:0;}
+.bl-inp input{font-size:13px;}
+.save-bar{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-top:20px;flex-wrap:wrap;gap:10px;}
+
+/* Big Upload Zone */
+.big-upload-card{background:var(--s2);border:2.5px dashed rgba(24,95,165,.3);border-radius:16px;padding:36px 24px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:8px;}
+.big-upload-card:hover,.big-upload-card.dv{border-color:var(--ac);background:var(--ac-bg);}
+.big-upload-icon{font-size:48px;color:var(--ac);margin-bottom:12px;display:block;line-height:1;}
+.big-upload-title{font-size:18px;font-weight:600;color:var(--tp);margin-bottom:8px;}
+.big-upload-sub{font-size:13px;color:var(--ts);margin-bottom:14px;line-height:1.6;}
+.big-upload-formats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;}
+.big-upload-formats span{font-size:12px;color:var(--su);background:var(--su-bg);padding:4px 10px;border-radius:20px;font-weight:500;}
+/* Upload result */
+.upload-result-card{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:16px 20px;margin-bottom:12px;display:flex;align-items:center;gap:14px;}
+.upload-result-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.upload-result-title{font-size:14px;font-weight:600;color:var(--tp);}
+.upload-result-sub{font-size:12px;color:var(--ts);margin-top:2px;}
+
+@media(max-width:768px){
+  .sidebar{width:64px;padding:12px 8px;}
+  .nav-btn span,.nav-s,.logo-sub{display:none;}
+  .content{margin-left:64px;padding:20px 16px;}
+  .g2{grid-template-columns:1fr 1fr;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .lvl-grid{grid-template-columns:repeat(2,1fr);}
+  .rating-wrap{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"><i class="ti ti-circle-check" id="toast-ic" style="font-size:18px"></i><span id="toast-msg"></span></div>
+
+<header class="hdr">
+  <div class="logo-box"><i class="ti ti-layout-grid" style="font-size:18px"></i></div>
+  <div><span class="logo-text">Talent 9-Box</span><span class="logo-sub">HR Assessment Tool</span></div>
+  <div class="hdr-right">
+    <span class="emp-chip" id="empChip">0 พนักงาน</span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="nav-s">ประเมิน</div>
+    <button class="nav-btn active" id="nav-assess" onclick="showTab('assess')"><i class="ti ti-user-plus"></i><span>ประเมินพนักงาน</span></button>
+    <div class="nav-s">วิเคราะห์</div>
+    <button class="nav-btn" id="nav-overview" onclick="showTab('overview')"><i class="ti ti-layout-grid"></i><span>ภาพรวมทีม</span></button>
+    <div class="nav-s">จัดการ</div>
+    <button class="nav-btn" id="nav-admin" onclick="showTab('admin')"><i class="ti ti-users"></i><span>ผลการประเมิน</span></button>
+    <button class="nav-btn" id="nav-company" onclick="showTab('company')"><i class="ti ti-building"></i><span>บริษัท & ข้อมูล</span></button>
+    <button class="nav-btn" id="nav-settings" onclick="showTab('settings')"><i class="ti ti-adjustments-horizontal"></i><span>กำหนดนิยาม</span></button>
+  </nav>
+
+  <main class="content">
+
+    <!-- ── Assess ── -->
+    <div class="tab-content active" id="tab-assess">
+      <div class="pg-title">ประเมินพนักงาน</div>
+      <div class="pg-sub">เลือกบริษัท → ค้นหาพนักงาน → เลือกระดับและให้คะแนน</div>
+
+      <!-- Step 1: บริษัท (FIRST) -->
+      <div class="card">
+        <div class="card-ttl">
+          <div class="step-num" style="background:var(--ac);color:#fff">1</div>
+          เลือกบริษัท
+        </div>
+        <div class="co-select-wrap">
+          <select class="co-select" id="eCo" onchange="onCoChange(this.value)">
+            <option value="">-- เลือกบริษัทที่ต้องการประเมิน --</option>
+          </select>
+          <i class="ti ti-chevron-down co-select-arrow"></i>
+        </div>
+        <div class="co-status no-co" id="coStatus">
+          <i class="ti ti-info-circle" style="font-size:16px"></i>
+          <span>กรุณาเลือกบริษัทก่อน</span>
+        </div>
+      </div>
+
+      <!-- Step 2: ข้อมูลพนักงาน + integrated search -->
+      <div class="card" id="empCard" style="display:none">
+        <div class="card-ttl">
+          <div class="step-num" style="background:var(--ac);color:#fff">2</div>
+          ข้อมูลพนักงาน
+        </div>
+
+        <!-- Integrated search (shows when company has data) -->
+        <div id="searchSection" style="display:none">
+          <div class="search-integrated">
+            <div class="search-intg-label">
+              <i class="ti ti-search" style="font-size:14px"></i>
+              ค้นหาจาก Employee Data ของบริษัทที่เลือก
+            </div>
+            <div class="emp-sw">
+              <input class="emp-si" id="empSearch" placeholder="พิมพ์รหัสพนักงาน หรือ ชื่อ-นามสกุล..." autocomplete="off" oninput="onEmpSearch(this.value)" onfocus="onEmpSearch(this.value)">
+              <i class="ti ti-search emp-si-ic"></i>
+            </div>
+            <div class="emp-dd" id="empDd"></div>
+            <div class="sel-bar" id="selBar">
+              <div class="sel-av" id="selAv"></div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:500;color:var(--ac-t)" id="selName"></div>
+                <div style="font-size:11px;color:var(--ts);margin-top:2px" id="selSub"></div>
+              </div>
+              <button onclick="clearSel()" style="background:none;border:none;cursor:pointer;color:var(--tm);font-size:12px;padding:4px 8px;border-radius:6px;font-family:inherit;display:flex;align-items:center;gap:4px"><i class="ti ti-x" style="font-size:12px"></i>ล้าง</button>
+            </div>
+          </div>
+          <div class="or-divider">หรือกรอกข้อมูลเองด้านล่าง</div>
+        </div>
+
+        <div class="g2" style="margin-bottom:14px">
+          <div><div class="slabel">รหัสพนักงาน</div><input type="text" id="eId" placeholder="เช่น EMP001"></div>
+          <div><div class="slabel">ชื่อ-นามสกุล *</div><input type="text" id="eName" placeholder="เช่น สมชาย ใจดี"></div>
+        </div>
+        <div class="g2" style="margin-bottom:0">
+          <div><div class="slabel">ตำแหน่งงาน</div><input type="text" id="eRole" placeholder="เช่น HR Executive"></div>
+          <div><div class="slabel">แผนก</div>
+            <select id="eDept"><option value="">เลือกแผนก</option><option>HR</option><option>Finance</option><option>IT</option><option>Sales</option><option>Marketing</option><option>Operations</option><option>Strategy</option><option>Legal</option></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Level -->
+      <div class="card" id="lvlCard" style="display:none">
+        <div class="card-ttl">
+          <div class="step-num" style="background:var(--ac);color:#fff">3</div>
+          ระดับตำแหน่ง *
+        </div>
+        <div class="lvl-grid" id="lvlGrid"></div>
+        <div class="lvl-hint"><span>← ระดับเริ่มต้น</span><span>ระดับสูงสุด →</span></div>
+      </div>
+
+      <!-- Step 4: Rating -->
+      <div id="ratingArea" style="display:none">
+        <div class="card">
+          <div id="lvlLabel" style="margin-bottom:18px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;"></div>
+          <div class="rating-wrap">
+            <div>
+              <div class="rating-hdr">
+                <span style="font-size:13px;font-weight:500"><i class="ti ti-chart-bar" style="font-size:14px;vertical-align:-2px;margin-right:5px"></i>Performance</span>
+                <div class="zrow"><span class="zp" style="background:#FCEBEB;color:#501313">1–3 ต่ำ</span><span class="zp" style="background:#FAEEDA;color:#633806">4–6 กลาง</span><span class="zp" style="background:#EAF3DE;color:#173404">7–9 สูง</span></div>
+              </div>
+              <div class="rbtns" id="pRow"></div>
+              <div class="def" id="pDef"></div>
+            </div>
+            <div>
+              <div class="rating-hdr">
+                <span style="font-size:13px;font-weight:500"><i class="ti ti-rocket" style="font-size:14px;vertical-align:-2px;margin-right:5px"></i>Potential</span>
+                <div class="zrow"><span class="zp" style="background:#FCEBEB;color:#501313">1–3 จำกัด</span><span class="zp" style="background:#FAEEDA;color:#633806">4–6 กลาง</span><span class="zp" style="background:#EAF3DE;color:#173404">7–9 สูง</span></div>
+              </div>
+              <div class="rbtns" id="qRow"></div>
+              <div class="def" id="qDef"></div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-save" onclick="saveEmp()"><i class="ti ti-device-floppy"></i>บันทึกพนักงาน</button>
+      </div>
+    </div>
+
+    <!-- ── Overview ── -->
+    <div class="tab-content" id="tab-overview">
+      <div class="pg-title">ภาพรวมทีม</div>
+      <div class="pg-sub">9-Box Grid แสดงตำแหน่งพนักงานที่ประเมินแล้วทั้งหมด</div>
+      <div class="filter-row">
+        <label><i class="ti ti-building" style="vertical-align:-2px;font-size:15px;margin-right:4px"></i>บริษัท:</label>
+        <select id="fOv" onchange="renderOv()"><option value="">ทุกบริษัท</option></select>
+        <label><i class="ti ti-stairs" style="vertical-align:-2px;font-size:15px;margin-right:4px"></i>Level:</label>
+        <select id="fLv" onchange="renderOv()"><option value="">ทุก Level</option></select>
+        <button class="btn btn-ghost" style="margin-left:auto;padding:7px 14px;font-size:13px" onclick="renderOv()"><i class="ti ti-refresh"></i>รีเฟรช</button>
+      </div>
+      <div class="stat-grid" id="statG"></div>
+      <div class="card" style="padding:20px">
+        <div class="ovwrap">
+          <div class="ovaxis-y"><i class="ti ti-arrow-up" style="font-size:13px"></i>ศักยภาพ / Potential</div>
+          <div class="ovinner">
+            <div class="ovg" id="ovG"></div>
+            <div class="ovaxis-x"><span>ต่ำ / Low (1–3)</span><span>กลาง / Mid (4–6)</span><span>สูง / High (7–9)</span></div>
+            <div style="text-align:center;font-size:11px;color:var(--tm);margin-top:3px"><i class="ti ti-arrow-right" style="font-size:11px"></i> ผลการปฏิบัติงาน / Performance</div>
+          </div>
+        </div>
+      </div>
+      <div class="export-row">
+        <button class="btn btn-ghost" onclick="expPDF()"><i class="ti ti-file-type-pdf"></i>Export PDF</button>
+        <button class="btn btn-ghost" onclick="expJSON()"><i class="ti ti-braces"></i>Export JSON</button>
+        <button class="btn btn-ghost" onclick="expCSV()"><i class="ti ti-table"></i>Export CSV</button>
+      </div>
+    </div>
+
+    <!-- ── Admin ── -->
+    <div class="tab-content" id="tab-admin">
+      <div class="pg-title">ผลการประเมิน</div>
+      <div class="pg-sub">ดู แก้ไข หรือลบผลการประเมินพนักงาน</div>
+      <div class="edit-panel" id="editPanel">
+        <div class="edit-ttl"><i class="ti ti-edit" style="font-size:16px"></i><span id="editTitle">แก้ไขข้อมูล</span></div>
+        <div class="g2" style="margin-bottom:14px">
+          <div><div class="slabel">รหัสพนักงาน</div><input type="text" id="eId2"></div>
+          <div><div class="slabel">ชื่อ-นามสกุล *</div><input type="text" id="eName2"></div>
+        </div>
+        <div class="g2" style="margin-bottom:14px">
+          <div><div class="slabel">บริษัท</div><select id="eCo2"><option value="">-</option></select></div>
+          <div><div class="slabel">ตำแหน่งงาน</div><input type="text" id="eRole2"></div>
+        </div>
+        <div class="g2" style="margin-bottom:16px">
+          <div><div class="slabel">แผนก</div><select id="eDept2"><option value="">-</option><option>HR</option><option>Finance</option><option>IT</option><option>Sales</option><option>Marketing</option><option>Operations</option><option>Strategy</option><option>Legal</option></select></div>
+          <div></div>
+        </div>
+        <div class="slabel">ระดับตำแหน่ง</div>
+        <div class="lvl-grid" id="lvlGrid2" style="margin-bottom:16px"></div>
+        <div class="g2">
+          <div><div class="slabel">Performance (1–9)</div><select id="eP2"></select></div>
+          <div><div class="slabel">Potential (1–9)</div><select id="eQ2"></select></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button class="btn btn-primary" onclick="saveEdit()"><i class="ti ti-check"></i>บันทึก</button>
+          <button class="btn btn-ghost" onclick="cancelEdit()">ยกเลิก</button>
+        </div>
+      </div>
+      <div class="filter-row">
+        <label><i class="ti ti-building" style="vertical-align:-2px;font-size:15px;margin-right:4px"></i>บริษัท:</label>
+        <select id="fAdmin" onchange="renderAdmin()"><option value="">ทุกบริษัท</option></select>
+      </div>
+      <div id="adminContent"></div>
+    </div>
+
+    <!-- ── Company & Data ── -->
+    <div class="tab-content" id="tab-company">
+      <div class="pg-title">บริษัท & Employee Data</div>
+      <div class="pg-sub">ลาก-วางไฟล์ CSV ได้เลย · ระบบตรวจจับบริษัทอัตโนมัติ หรือเพิ่มบริษัทเองก็ได้</div>
+
+      <!-- Big Upload Zone -->
+      <div class="big-upload-card" id="bigUploadDrop"
+        ondragover="e=>{e.preventDefault();$('bigUploadDrop').classList.add('dv')}"
+        ondragleave="$('bigUploadDrop').classList.remove('dv')"
+        ondrop="e=>{e.preventDefault();$('bigUploadDrop').classList.remove('dv');handleDropFiles(e.dataTransfer.files)}"
+        onclick="$('globalFileIn').click()">
+        <div class="big-upload-icon"><i class="ti ti-cloud-upload"></i></div>
+        <div class="big-upload-title">ลาก-วาง หรือคลิกเพื่ออัพโหลด Employee Data</div>
+        <div class="big-upload-sub">ไฟล์ CSV · รองรับหลายไฟล์พร้อมกัน · ระบบตรวจจับชื่อบริษัทจากคอลัมน์ "บริษัท" อัตโนมัติ</div>
+        <div class="big-upload-formats">
+          <span><i class="ti ti-check" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>รหัสพนักงาน</span>
+          <span><i class="ti ti-check" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>ชื่อ-นามสกุล</span>
+          <span><i class="ti ti-check" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>ตำแหน่ง</span>
+          <span><i class="ti ti-check" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>แผนก</span>
+          <span><i class="ti ti-check" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>บริษัท (optional)</span>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" style="pointer-events:none"><i class="ti ti-upload"></i>เลือกไฟล์ CSV</button>
+          <button class="btn btn-ghost" style="pointer-events:none" onclick="dlTemplate()"><i class="ti ti-download"></i>ดาวน์โหลด Template</button>
+        </div>
+      </div>
+      <input type="file" id="globalFileIn" accept=".csv,.txt" multiple style="display:none" onchange="handleDropFiles(this.files)">
+
+      <!-- Upload Progress/Result -->
+      <div id="uploadResult" style="display:none"></div>
+
+      <!-- Manual Add Company -->
+      <div style="display:flex;align-items:center;gap:12px;margin:20px 0">
+        <div style="flex:1;height:1px;background:var(--bd)"></div>
+        <span style="font-size:12px;color:var(--tm);white-space:nowrap">หรือเพิ่มบริษัทด้วยตัวเอง</span>
+        <div style="flex:1;height:1px;background:var(--bd)"></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:24px">
+        <input type="text" id="newCo" placeholder="พิมพ์ชื่อบริษัท แล้วกด Enter หรือคลิก เพิ่ม" onkeydown="if(event.key==='Enter')addCo()" style="flex:1">
+        <button class="btn btn-primary" onclick="addCo()" style="padding:9px 20px;font-size:13px;white-space:nowrap"><i class="ti ti-plus"></i>เพิ่มบริษัท</button>
+      </div>
+
+      <div id="coCards"></div>
+    </div>
+
+    <!-- ── Settings ── -->
+    <div class="tab-content" id="tab-settings">
+      <div class="pg-title">กำหนดนิยามคะแนน</div>
+      <div class="pg-sub">แก้ไขความหมายของคะแนน 1–9 สำหรับ Performance และ Potential</div>
+      <div id="settingsContent"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Hidden file inputs per company (dynamically created) -->
+<div id="fileInputs"></div>
+
+<script>
+// ── Level Config ─────────────────────────────────────────────
+const LV=[
+  {name:'Officer /\nExecutive',  eng:'Entry Level',    icon:'ti-user',                   bg:'#E6F1FB',bgS:'#185FA5',tc:'#042C53',bd:'#B5D4F4'},
+  {name:'Senior\nOfficer',       eng:'Professional',   icon:'ti-user-check',              bg:'#E1F5EE',bgS:'#1D9E75',tc:'#04342C',bd:'#9FE1CB'},
+  {name:'Supervisor /\nTeam Lead',eng:'Team Level',    icon:'ti-users',                   bg:'#EAF3DE',bgS:'#639922',tc:'#173404',bd:'#C0DD97'},
+  {name:'Manager',               eng:'Management',     icon:'ti-briefcase',               bg:'#FAEEDA',bgS:'#EF9F27',tc:'#412402',bd:'#FAC775'},
+  {name:'Senior\nManager',       eng:'Senior Mgmt',    icon:'ti-star',                    bg:'#FAECE7',bgS:'#D85A30',tc:'#4A1B0C',bd:'#F0997B'},
+  {name:'Director',              eng:'Executive',      icon:'ti-presentation-analytics',  bg:'#EEEDFE',bgS:'#7F77DD',tc:'#26215C',bd:'#AFA9EC'},
+  {name:'C-Level',               eng:'Top Executive',  icon:'ti-crown',                   bg:'#2C2C2A',bgS:'#1a1918',tc:'#f0ede6',bd:'#5F5E5A'},
+];
+
+// ── Score Defs ───────────────────────────────────────────────
+const DP=[
+  {s:1,name:"ต่ำกว่าความคาดหวังอย่างมาก",desc:"ไม่บรรลุเป้าหมายในแทบทุกด้าน",bullets:["ไม่บรรลุ KPI","ต้องควบคุมใกล้ชิด","เกิดปัญหาซ้ำ"]},
+  {s:2,name:"ต่ำกว่าความคาดหวังในหลายด้าน",desc:"บรรลุบางส่วน ขาดความสม่ำเสมอ",bullets:["KPI ต่ำกว่าเกณฑ์","ส่งงานช้าบ่อย","ต้องการสนับสนุนสูง"]},
+  {s:3,name:"ต่ำกว่าความคาดหวังในบางด้าน",desc:"ใกล้เคียงเป้าหมาย มีจุดอ่อนต้องแก้",bullets:["ผ่านบางตัวชี้วัด","มีช่องว่างชัดเจน","กำลังพัฒนา"]},
+  {s:4,name:"ใกล้เคียงความคาดหวัง",desc:"บรรลุเป้าหลักได้ บางด้านต้องพัฒนา",bullets:["ผ่านเป้าหมายหลัก","บางด้านยังไม่นิ่ง","เริ่มทำงานได้เอง"]},
+  {s:5,name:"เป็นไปตามความคาดหวัง",desc:"บรรลุเป้าหมายครบตามมาตรฐาน",bullets:["บรรลุ KPI ครบ","ส่งงานตรงเวลา","ทำงานได้อิสระ"]},
+  {s:6,name:"เกินความคาดหวังในบางด้าน",desc:"บรรลุครบและโดดเด่นในบางมิติ",bullets:["KPI บางตัวเกิน","ช่วยเหลือทีม","รับงานนอก Scope"]},
+  {s:7,name:"เกินความคาดหวังในหลายด้าน",desc:"ผลงานสูงกว่าเป้าอย่างชัดเจน",bullets:["KPI เกินหลายตัว","Mentor คนอื่น","รับงาน Stretch"]},
+  {s:8,name:"โดดเด่นอย่างชัดเจน",desc:"ผลงานยอดเยี่ยม สร้าง Impact ข้ามทีม",bullets:["Impact ข้ามทีม","Lead Project สำคัญ","ถูก Seek คำแนะนำ"]},
+  {s:9,name:"เป็นแบบอย่างขององค์กร",desc:"ผลงานระดับสูงสุด เป็น Role Model",bullets:["Top Performance","สร้าง Standard ใหม่","Role Model ทุกคน"]}
+];
+const DQ=[
+  {s:1,name:"ศักยภาพจำกัดมาก",desc:"ไม่แสดงสัญญาณการพัฒนา",bullets:["ไม่รับ Feedback","ไม่มี Initiative","ไม่เปลี่ยนแปลง"]},
+  {s:2,name:"ศักยภาพต่ำ",desc:"เรียนรู้ช้า ต้องการแรงกระตุ้น",bullets:["เรียนรู้ช้า","รอให้สั่ง","Comfort Zone สูง"]},
+  {s:3,name:"ศักยภาพต่ำ–กลาง",desc:"พัฒนาได้บางด้าน ยังติด Comfort Zone",bullets:["พัฒนาได้บางด้าน","ลังเลกับสิ่งใหม่","ต้องการ Coaching"]},
+  {s:4,name:"ศักยภาพปานกลาง",desc:"แสดงสัญญาณบวก ต้องการสนับสนุน",bullets:["รับ Feedback ได้","มีความพยายาม","ต้องการ Guidance"]},
+  {s:5,name:"ศักยภาพปานกลาง",desc:"เรียนรู้ปรับตัวได้ มีพื้นฐานที่ดี",bullets:["เรียนรู้สม่ำเสมอ","ปรับตัวได้","มีทิศทางชัด"]},
+  {s:6,name:"ศักยภาพปานกลาง–สูง",desc:"รับงานท้าทายขึ้นได้ มีแนวโน้มเติบโต",bullets:["รับงานยากขึ้นได้","ความคิดริเริ่ม","Leadership เริ่มชัด"]},
+  {s:7,name:"ศักยภาพสูง",desc:"เรียนรู้เร็ว พร้อมขึ้นตำแหน่งใน 1–2 ปี",bullets:["Learning Agility สูง","Lead ได้ธรรมชาติ","มองภาพรวมได้"]},
+  {s:8,name:"ศักยภาพสูงมาก",desc:"โดดเด่นด้านกลยุทธ์และ Influence",bullets:["คิดเชิง Strategy","Influence กว้าง","สร้าง Future Leader"]},
+  {s:9,name:"ศักยภาพสูงสุด",desc:"มีคุณสมบัติผู้นำระดับสูง พร้อม Fast Track",bullets:["Executive Presence","Thought Leader","Successor C-Suite"]}
+];
+const BOXES=[
+  {num:7,th:"คนเป็นเครื่องหมายคำถาม",en:"Question Mark",  bc:"#FAC775",tc:"#633806"},
+  {num:8,th:"ดาวที่กำลังขึ้น",         en:"High Potential", bc:"#EF9F27",tc:"#412402"},
+  {num:9,th:"ดาวเด่น",                  en:"Star",           bc:"#639922",tc:"#173404"},
+  {num:4,th:"ผู้ที่ต้องพัฒนา",          en:"Low Performer",  bc:"#F7C1C1",tc:"#501313"},
+  {num:5,th:"กำลังคนหลัก",             en:"Core Player",    bc:"#B5D4F4",tc:"#042C53"},
+  {num:6,th:"ผู้ปฏิบัติงานเก่ง",       en:"High Performer", bc:"#9FE1CB",tc:"#04342C"},
+  {num:1,th:"ผู้ที่ Underperform",      en:"Underperformer", bc:"#F5C4B3",tc:"#4A1B0C"},
+  {num:2,th:"ผู้ทำงานได้มั่นคง",       en:"Solid Contributor",bc:"#D3D1C7",tc:"#2C2C2A"},
+  {num:3,th:"ผู้เชี่ยวชาญเฉพาะด้าน",  en:"Expert/Specialist",bc:"#AFA9EC",tc:"#26215C"}
+];
+const ZC=[{ob:"#FCEBEB",bc:"#E24B4A",sc:"#A32D2D",lbl:"ต่ำ/Low"},{ob:"#FAEEDA",bc:"#BA7517",sc:"#633806",lbl:"กลาง/Mid"},{ob:"#EAF3DE",bc:"#639922",sc:"#3B6D11",lbl:"สูง/High"}];
+const ZONES=[{label:"โซนต่ำ (1–3)",bg:"#FCEBEB",tc:"#501313",s:[1,2,3]},{label:"โซนกลาง (4–6)",bg:"#FAEEDA",tc:"#633806",s:[4,5,6]},{label:"โซนสูง (7–9)",bg:"#EAF3DE",tc:"#173404",s:[7,8,9]}];
+const CO_ICONS=['ti-building','ti-building-skyscraper','ti-home-2','ti-office','ti-buildings'];
+const CO_COLORS=['#185FA5','#1D9E75','#639922','#EF9F27','#D85A30','#7F77DD'];
+const AVC=['#185FA5','#1D9E75','#639922','#EF9F27','#D85A30','#7F77DD','#2C2C2A'];
+
+// ── State ─────────────────────────────────────────────────────
+let employees=[],companies=[],companyData={};
+let PERF_DEF=DP.map(d=>({...d,bullets:[...d.bullets]}));
+let POT_DEF=DQ.map(d=>({...d,bullets:[...d.bullets]}));
+let editId=null,sLvl=null,sP=null,sQ=null,sLvl2=null;
+let selectedCo='', activeEmpList=[];
+
+const z=s=>s<=3?0:s<=6?1:2;
+const gb=(p,q)=>[[1,4,7],[2,5,8],[3,6,9]][z(p)][z(q)];
+const ini=n=>(n||'?').trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const td=()=>new Date().toLocaleDateString('th-TH',{year:'numeric',month:'short',day:'numeric'});
+const $=id=>document.getElementById(id);
+const ls={get:k=>{try{return localStorage.getItem(k);}catch{return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch{}}};
+
+// ── Load / Save ───────────────────────────────────────────────
+function load(){
+  try{const e=ls.get('9b_emp');if(e)employees=JSON.parse(e);}catch{}
+  try{const c=ls.get('9b_co');if(c)companies=JSON.parse(c);}catch{}
+  try{const cd=ls.get('9b_cdata');if(cd)companyData=JSON.parse(cd);}catch{}
+  try{const p=ls.get('9b_perf');if(p)PERF_DEF=JSON.parse(p);}catch{}
+  try{const q=ls.get('9b_pot');if(q)POT_DEF=JSON.parse(q);}catch{}
+  updSelects();
+}
+function saveEmpData(){ls.set('9b_emp',JSON.stringify(employees));$('empChip').textContent=employees.length+' พนักงาน';}
+function saveCoData(){ls.set('9b_co',JSON.stringify(companies));ls.set('9b_cdata',JSON.stringify(companyData));}
+function saveDefs(){ls.set('9b_perf',JSON.stringify(PERF_DEF));ls.set('9b_pot',JSON.stringify(POT_DEF));}
+
+// ── Tab ───────────────────────────────────────────────────────
+function showTab(t){
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active'));
+  $('tab-'+t).classList.add('active');$('nav-'+t).classList.add('active');
+  if(t==='overview')renderOv();
+  if(t==='admin'){renderAdmin();}
+  if(t==='company'){renderCoCards();}
+  if(t==='settings')renderSettings();
+}
+
+// ── Select updates ────────────────────────────────────────────
+function updSelects(){
+  const opts='<option value="">-- เลือกบริษัท --</option>'+companies.map(c=>`<option value="${c}">${c}</option>`).join('');
+  const opts2='<option value="">-</option>'+companies.map(c=>`<option value="${c}">${c}</option>`).join('');
+  const fo='<option value="">ทุกบริษัท</option>'+companies.map(c=>`<option value="${c}">${c}</option>`).join('');
+  ['eCo'].forEach(id=>{const el=$(id);if(!el)return;const v=selectedCo||el.value;el.innerHTML=opts;if(v)el.value=v;});
+  ['eCo2'].forEach(id=>{const el=$(id);if(!el)return;const v=el.value;el.innerHTML=opts2;if(v)el.value=v;});
+  ['fOv','fAdmin'].forEach(id=>{const el=$(id);if(!el)return;const v=el.value;el.innerHTML=fo;if(v)el.value=v;});
+  const fl=$('fLv');if(fl){const v=fl.value;fl.innerHTML='<option value="">ทุก Level</option>'+LV.map((lv,i)=>`<option value="${i}">L${i+1} · ${lv.name.replace('\n',' ')}</option>`).join('');if(v!=='')fl.value=v;}
+}
+
+// ── Company selection in Assess form ─────────────────────────
+function onCoChange(co){
+  selectedCo=co;
+  const empData=companyData[co]||[];
+  activeEmpList=empData;
+  clearSel();
+  $('empSearch')&&($('empSearch').value='');
+
+  const status=$('coStatus');
+  if(!co){
+    status.className='co-status no-co';
+    status.innerHTML='<i class="ti ti-info-circle" style="font-size:16px"></i><span>กรุณาเลือกบริษัทก่อน</span>';
+    $('empCard').style.display='none';
+    $('lvlCard').style.display='none';
+    $('ratingArea').style.display='none';
+    return;
+  }
+
+  $('empCard').style.display='block';
+  $('lvlCard').style.display='block';
+
+  if(empData.length>0){
+    status.className='co-status has-data';
+    status.innerHTML=`<i class="ti ti-circle-check" style="font-size:16px"></i><span><strong>${co}</strong> · Employee Data ${empData.length} คน พร้อมค้นหาแล้ว</span><button class="co-upload-btn re-upload" onclick="triggerCoUpload('${co.replace(/'/g,"\\'")}')"><i class="ti ti-upload" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>อัพโหลดใหม่</button>`;
+    $('searchSection').style.display='block';
+  } else {
+    status.className='co-status no-data';
+    status.innerHTML=`<i class="ti ti-alert-circle" style="font-size:16px"></i><span><strong>${co}</strong> · ยังไม่มี Employee Data · <a href="#" onclick="showTab('company');return false;" style="color:var(--wa);font-weight:600">ไปอัพโหลด CSV</a></span>`;
+    $('searchSection').style.display='none';
+  }
+}
+
+// ── Integrated employee search ────────────────────────────────
+function onEmpSearch(v){
+  const dd=$('empDd'),q=v.toLowerCase().trim();
+  if(!activeEmpList.length){dd.classList.remove('show');return;}
+  const src=q?activeEmpList.filter(e=>(e.name||'').toLowerCase().includes(q)||(e.emp_id||'').toLowerCase().includes(q)):activeEmpList.slice(0,8);
+  if(!src.length){dd.innerHTML=`<div style="padding:12px 14px;font-size:13px;color:var(--tm)">ไม่พบพนักงาน</div>`;dd.classList.add('show');return;}
+  dd.innerHTML=src.slice(0,10).map((e,idx)=>{const col=AVC[idx%AVC.length];return`<div class="emp-opt" onclick='selEmp(${JSON.stringify(JSON.stringify(e))})'>
+    <div class="emp-av" style="background:${col};color:#fff">${ini(e.name)}</div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;gap:7px">${e.emp_id?`<span class="emp-id">${e.emp_id}</span>`:''}<span class="emp-name">${e.name}</span></div>
+      <div class="emp-sub">${[e.role,e.dept].filter(Boolean).join(' · ')}</div>
+    </div></div>`;}).join('');dd.classList.add('show');
+}
+function selEmp(eStr){
+  const e=JSON.parse(eStr);
+  $('empSearch').value=(e.emp_id?e.emp_id+' — ':'')+e.name;$('empDd').classList.remove('show');
+  $('eId').value=e.emp_id||'';$('eName').value=e.name||'';$('eRole').value=e.role||'';
+  const d=$('eDept');for(let o of d.options)if(o.value===e.dept){d.value=e.dept;break;}
+  const col=AVC[Math.abs((e.name||'').charCodeAt(0)%AVC.length)];
+  $('selAv').textContent=ini(e.name);$('selAv').style.background=col;
+  $('selName').textContent=(e.emp_id?e.emp_id+' — ':'')+e.name;
+  $('selSub').textContent=[e.role,e.dept].filter(Boolean).join(' · ');
+  $('selBar').classList.add('show');
+}
+function clearSel(){const s=$('empSearch');if(s)s.value='';const dd=$('empDd');if(dd)dd.classList.remove('show');const sb=$('selBar');if(sb)sb.classList.remove('show');['eId','eName','eRole'].forEach(id=>{const el=$(id);if(el)el.value='';});const d=$('eDept');if(d)d.value='';}
+document.addEventListener('click',e=>{if(!e.target.closest('#empDd')&&!e.target.closest('#empSearch')){const dd=$('empDd');if(dd)dd.classList.remove('show');}});
+
+// ── Company management ────────────────────────────────────────
+function addCo(){const name=$('newCo').value.trim();if(!name)return;if(companies.includes(name)){toast('มีบริษัทนี้อยู่แล้ว','w');return;}companies.push(name);saveCoData();updSelects();renderCoCards();$('newCo').value='';toast('เพิ่มบริษัท "'+name+'" แล้ว');}
+
+function handleDropFiles(files){
+  if(!files||!files.length)return;
+  Array.from(files).forEach(f=>{
+    if(f.name.match(/\.(csv|txt)$/i))readCoFileAuto(f);
+    else toast('รองรับเฉพาะไฟล์ .csv เท่านั้น','w');
+  });
+}
+
+function readCoFileAuto(f){
+  const r=new FileReader();
+  r.onload=e=>parseCoCSVAuto(e.target.result,f.name);
+  r.readAsText(f,'UTF-8');
+}
+
+function parseCoCSVAuto(text,filename){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<2){showUploadError(filename,'ไม่พบข้อมูล กรุณาตรวจสอบรูปแบบไฟล์');return;}
+  const headers=csvLine(lines[0]).map(h=>KM[h.toLowerCase().trim()]||h.toLowerCase().trim());
+  const data=lines.slice(1).map(l=>{const vals=csvLine(l);const obj={};headers.forEach((h,i)=>{obj[h]=vals[i]||'';});return obj;}).filter(r=>r.name||r.emp_id);
+  if(!data.length){showUploadError(filename,'ไม่พบข้อมูลพนักงาน กรุณาตรวจสอบหัวคอลัมน์');return;}
+
+  // Detect companies from data
+  const coInData=[...new Set(data.map(r=>r.company).filter(Boolean))];
+
+  if(coInData.length>0){
+    // Auto-create companies from CSV
+    coInData.forEach(co=>{
+      if(!companies.includes(co))companies.push(co);
+      const empForCo=data.filter(r=>r.company===co);
+      companyData[co]=empForCo;
+    });
+    saveCoData();updSelects();renderCoCards();
+    const total=data.length;
+    const coNames=coInData.join(', ');
+    showUploadSuccess(filename,total,coNames);
+    toast('นำเข้าสำเร็จ · '+total+' คน จาก '+coInData.length+' บริษัท');
+  } else {
+    // No company column — ask user
+    const co=prompt('ไม่พบคอลัมน์ "บริษัท" ในไฟล์ '+filename+'\nกรุณาระบุชื่อบริษัทสำหรับข้อมูลนี้:');
+    if(co&&co.trim()){
+      const coName=co.trim();
+      if(!companies.includes(coName))companies.push(coName);
+      data.forEach(r=>{r.company=coName;});
+      companyData[coName]=data;
+      saveCoData();updSelects();renderCoCards();
+      showUploadSuccess(filename,data.length,coName);
+      toast('นำเข้า '+data.length+' คน ไปยัง "'+coName+'" สำเร็จ');
+      if(selectedCo===coName){activeEmpList=data;onCoChange(coName);}
+    }
+  }
+  $('globalFileIn').value='';
+}
+
+function showUploadSuccess(filename,count,companies){
+  const res=$('uploadResult');res.style.display='block';
+  res.innerHTML=(res.innerHTML||'')+`<div class="upload-result-card" style="border-color:var(--su)">
+    <div class="upload-result-icon" style="background:var(--su-bg);color:var(--su)"><i class="ti ti-circle-check"></i></div>
+    <div style="flex:1">
+      <div class="upload-result-title">✅ ${filename} — นำเข้าสำเร็จ</div>
+      <div class="upload-result-sub">${count} คน · บริษัท: ${companies}</div>
+    </div>
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;color:var(--tm);font-size:18px;padding:4px">×</button>
+  </div>`;
+  setTimeout(()=>{const el=res.querySelector('.upload-result-card');if(el)el.style.opacity='0.5';},5000);
+}
+
+function showUploadError(filename,msg){
+  const res=$('uploadResult');res.style.display='block';
+  res.innerHTML=(res.innerHTML||'')+`<div class="upload-result-card" style="border-color:var(--da)">
+    <div class="upload-result-icon" style="background:var(--da-bg);color:var(--da)"><i class="ti ti-alert-circle"></i></div>
+    <div style="flex:1">
+      <div class="upload-result-title">❌ ${filename}</div>
+      <div class="upload-result-sub">${msg}</div>
+    </div>
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;color:var(--tm);font-size:18px;padding:4px">×</button>
+  </div>`;
+}
+
+function renderCoCards(){
+  const el=$('coCards');if(!el)return;
+  if(!companies.length){el.innerHTML='<div style="text-align:center;padding:32px;color:var(--tm);font-size:13px"><i class="ti ti-building" style="font-size:28px;display:block;margin-bottom:10px;opacity:.3"></i>ยังไม่มีบริษัท · อัพโหลด CSV ด้านบน หรือเพิ่มชื่อบริษัทเอง</div>';return;}
+  el.innerHTML=companies.map((co,i)=>{
+    const data=companyData[co]||[];
+    const col=CO_COLORS[i%CO_COLORS.length];
+    const hasData=data.length>0;
+    const assessed=employees.filter(e=>e.company===co).length;
+    return`<div class="co-data-card" id="cocard-${i}">
+      <div class="co-data-av" style="background:${col}18;color:${col}"><i class="ti ${CO_ICONS[i%CO_ICONS.length]}" style="font-size:20px"></i></div>
+      <div class="co-data-info">
+        <div class="co-data-name">${co}</div>
+        <div class="co-data-stat">
+          ${hasData?`<span style="color:var(--su)"><i class="ti ti-users" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>${data.length} คน ใน Employee Data</span>`:'<span style="color:var(--tm)"><i class="ti ti-alert-circle" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>ยังไม่มี Employee Data</span>'}
+          ${assessed>0?`<span style="color:var(--ac);margin-left:8px"><i class="ti ti-clipboard-check" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>ประเมินแล้ว ${assessed} คน</span>`:''}
+        </div>
+      </div>
+      <div class="co-data-actions">
+        <button class="btn-sm info" onclick="triggerCoUpload('${co.replace(/'/g,"\\'")}')"><i class="ti ti-upload" style="font-size:11px"></i>${hasData?'อัพโหลดใหม่':'อัพโหลด CSV'}</button>
+        ${hasData?`<button class="btn-sm" onclick="dlCoData('${co.replace(/'/g,"\\'")}')"><i class="ti ti-download" style="font-size:11px"></i>ดาวน์โหลด</button>`:''}
+        ${hasData?`<button class="btn-sm del" onclick="clearCoData('${co.replace(/'/g,"\\'")}')"><i class="ti ti-trash" style="font-size:11px"></i>ล้างข้อมูล</button>`:''}
+        <button class="btn-sm del" onclick="rmCo('${co.replace(/'/g,"\\'")}')"><i class="ti ti-x" style="font-size:11px"></i>ลบบริษัท</button>
+      </div>
+    </div>
+    ${hasData?`<div style="margin:-8px 0 12px 56px"><div class="emp-data-table"><table class="edt"><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ตำแหน่ง</th><th>แผนก</th></tr></thead><tbody>${data.slice(0,5).map(r=>`<tr><td>${r.emp_id||'—'}</td><td>${r.name}</td><td>${r.role||'-'}</td><td>${r.dept||'-'}</td></tr>`).join('')}${data.length>5?`<tr><td colspan="4" style="text-align:center;color:var(--tm);font-size:11px">... และอีก ${data.length-5} คน</td></tr>`:''}</tbody></table></div></div>`:''}
+    <input type="file" id="co-file-${i}" accept=".csv,.txt" style="display:none" onchange="onCoFileSelect(this,'${co.replace(/'/g,"\\'")}')">`;
+  }).join('');
+  // Template download button
+  $('coCards').insertAdjacentHTML('beforeend',`<div style="margin-top:12px"><button class="btn btn-ghost" style="font-size:13px" onclick="dlTemplate()"><i class="ti ti-download"></i>ดาวน์โหลด Template CSV</button></div>`);
+}
+
+function triggerCoUpload(co){const i=companies.indexOf(co);if(i<0)return;const el=$('co-file-'+i);if(el)el.click();}
+function onCoFileSelect(input,co){if(input.files[0])readCoFile(input.files[0],co);}
+function readCoFile(f,co){const r=new FileReader();r.onload=e=>parseCoCSV(e.target.result,co);r.readAsText(f,'UTF-8');}
+
+const KM={'รหัสพนักงาน':'emp_id','รหัส':'emp_id','id':'emp_id','emp_id':'emp_id','employee id':'emp_id','ชื่อ':'name','ชื่อ-นามสกุล':'name','name':'name','full name':'name','ตำแหน่ง':'role','ตำแหน่งงาน':'role','position':'role','role':'role','แผนก':'dept','department':'dept','dept':'dept','บริษัท':'company','company':'company'};
+function csvLine(l){const res=[];let q=false,v='';for(const c of l){if(c==='"')q=!q;else if(c===','&&!q){res.push(v.trim().replace(/^"|"$/g,''));v='';}else v+=c;}res.push(v.trim().replace(/^"|"$/g,''));return res;}
+function parseCoCSV(text,co){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<2){alert('ไม่พบข้อมูล กรุณาตรวจสอบรูปแบบไฟล์');return;}
+  const headers=csvLine(lines[0]).map(h=>KM[h.toLowerCase().trim()]||h.toLowerCase().trim());
+  const data=lines.slice(1).map(l=>{const vals=csvLine(l);const obj={};headers.forEach((h,i)=>{obj[h]=vals[i]||'';});return obj;}).filter(r=>r.name||r.emp_id);
+  if(!data.length){alert('ไม่พบข้อมูลพนักงาน');return;}
+  // Auto-set company field
+  data.forEach(r=>{r.company=co;});
+  companyData[co]=data;
+  saveCoData();
+  if(selectedCo===co){activeEmpList=data;onCoChange(co);}
+  toast('อัพโหลด Employee Data ของ "'+co+'" สำเร็จ · '+data.length+' คน');
+  renderCoCards();
+}
+function clearCoData(co){if(!confirm('ลบ Employee Data ของ "'+co+'" ทั้งหมด?'))return;delete companyData[co];saveCoData();if(selectedCo===co){activeEmpList=[];onCoChange(co);}toast('ลบข้อมูลของ "'+co+'" แล้ว');renderCoCards();}
+function rmCo(co){const assessed=employees.filter(e=>e.company===co).length;if(!confirm(`ลบบริษัท "${co}"${assessed>0?` (มีผลประเมิน ${assessed} คน)`:''} ?`))return;companies=companies.filter(c=>c!==co);delete companyData[co];saveCoData();updSelects();renderCoCards();if(selectedCo===co){selectedCo='';$('eCo').value='';onCoChange('');}}
+function dlCoData(co){const data=companyData[co]||[];if(!data.length)return;const h=['รหัสพนักงาน','ชื่อ-นามสกุล','ตำแหน่ง','แผนก'];const r=data.map(e=>[e.emp_id||'',e.name||'',e.role||'',e.dept||''].map(v=>`"${v}"`).join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+[h.join(','),...r].join('\n')],{type:'text/csv;charset=utf-8'}));a.download=`employee_data_${co}.csv`;a.click();}
+function dlTemplate(){const csv='รหัสพนักงาน,ชื่อ-นามสกุล,ตำแหน่ง,แผนก\nEMP001,สมชาย ใจดี,HR Executive,HR\nEMP002,สมหญิง มีสุข,Sales Manager,Sales\nEMP003,วิชัย เก่งมาก,IT Team Lead,IT';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));a.download='template_employee.csv';a.click();}
+
+// ── Level Grid ────────────────────────────────────────────────
+function renderLvlGrid(gid,sel,fn){
+  const el=$(gid);if(!el)return;
+  el.innerHTML=LV.map((lv,i)=>{const isSel=i===sel,bg=isSel?lv.bgS:lv.bg,tc=isSel?'#fff':lv.tc,bd=isSel?lv.bgS:lv.bd,sh=isSel?`box-shadow:0 6px 16px ${lv.bgS}44;`:'';const lines=lv.name.split('\n');
+    return`<div class="lvl-card${isSel?' sel':''}" style="background:${bg};border-color:${bd};${sh}color:${tc}" onclick="${fn}(${i})"><span class="tier" style="color:${tc}">L${i+1}</span><i class="ti ${lv.icon} lv-icon" style="color:${tc}"></i><div class="lv-name" style="color:${tc}">${lines[0]}<br>${lines[1]||''}</div><div class="lv-eng" style="color:${tc}">${lv.eng}</div></div>`;
+  }).join('');
+}
+function selLvl(i){sLvl=i;sP=null;sQ=null;renderLvlGrid('lvlGrid',i,'selLvl');const lv=LV[i];$('lvlLabel').innerHTML=`<i class="ti ${lv.icon}" style="color:${lv.bgS};font-size:18px"></i><span>L${i+1} · ${lv.name.replace('\n',' ')}</span><span style="font-size:12px;font-weight:400;color:var(--tm);margin-left:6px">${lv.eng}</span>`;$('ratingArea').style.display='block';renderBtns('perf',PERF_DEF,'pRow','pDef');renderBtns('pot',POT_DEF,'qRow','qDef');}
+function selLvl2(i){sLvl2=i;renderLvlGrid('lvlGrid2',i,'selLvl2');}
+
+// ── Rating ────────────────────────────────────────────────────
+function renderBtns(dim,defs,rowId,defId){$(rowId).innerHTML=defs.map(d=>{const c=ZC[z(d.s)];return`<button class="rb" id="${dim}b${d.s}" onclick="selScore('${dim}',${d.s},'${defId}')" style="background:${c.ob};color:${c.sc};border-color:${c.ob}">${d.s}</button>`;}).join('');$(defId).style.display='none';}
+function selScore(dim,s,defId){if(dim==='perf')sP=s;else sQ=s;const defs=dim==='perf'?PERF_DEF:POT_DEF;defs.forEach(d=>{const c=ZC[z(d.s)];const el=$(dim+'b'+d.s);if(d.s===s){el.classList.add('sel');el.style.background=c.bc;el.style.color='#fff';el.style.borderColor=c.bc;}else{el.classList.remove('sel');el.style.background=c.ob;el.style.color=c.sc;el.style.borderColor=c.ob;}});const def=defs.find(d=>d.s===s),c=ZC[z(s)];const card=$(defId);card.style.display='block';card.style.background=c.ob;card.style.border='1px solid '+c.bc+'55';card.innerHTML=`<div class="def-row"><span class="def-num" style="color:${c.bc}">${s}</span><span class="def-nm" style="color:${c.sc}">${def.name}</span><span class="def-zt" style="background:${c.bc}22;color:${c.sc};border:1px solid ${c.bc}44">${c.lbl}</span></div><div class="def-desc" style="color:${c.sc}">${def.desc}</div><div class="def-tags">${def.bullets.filter(b=>b).map(b=>`<span class="def-tag" style="background:${c.bc}15;color:${c.sc};border-color:${c.bc}33">${b}</span>`).join('')}</div>`;}
+
+// ── Save Employee ─────────────────────────────────────────────
+function saveEmp(){
+  if(!selectedCo){alert('กรุณาเลือกบริษัทก่อน');return;}
+  if(sLvl===null){alert('กรุณาเลือกระดับตำแหน่ง');return;}
+  if(!sP||!sQ){alert('กรุณาให้คะแนน Performance และ Potential');return;}
+  const name=$('eName').value.trim();if(!name){alert('กรุณากรอกชื่อพนักงาน');return;}
+  const bn=gb(sP,sQ),lv=LV[sLvl];
+  const emp={id:editId||uid(),empId:$('eId').value.trim(),name,company:selectedCo,role:$('eRole').value.trim(),dept:$('eDept').value,level:sLvl,levelName:lv.name.replace('\n',' '),levelColor:lv.bgS,perfScore:sP,potScore:sQ,boxNum:bn,boxLabel:BOXES.find(b=>b.num===bn).en,assessedAt:td()};
+  const i=employees.findIndex(e=>e.id===emp.id);if(i>-1)employees[i]=emp;else employees.push(emp);
+  saveEmpData();toast((editId?'แก้ไข':'บันทึก')+' "'+name+'" ลง '+selectedCo+' เรียบร้อยแล้ว');
+  editId=null;['eId','eName','eRole'].forEach(id=>$(id).value='');$('eDept').value='';clearSel();
+  $('ratingArea').style.display='none';renderLvlGrid('lvlGrid',-1,'selLvl');sLvl=null;sP=null;sQ=null;
+}
+function toast(msg,type='ok'){const t=$('toast'),ic=$('toast-ic'),tm=$('toast-msg');ic.className='ti '+(type==='w'?'ti-info-circle':type==='e'?'ti-alert-circle':'ti-circle-check');ic.style.color=type==='e'?'var(--da)':type==='w'?'var(--wa)':'var(--su)';tm.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+
+// ── Overview ──────────────────────────────────────────────────
+function getFilt(fId,fLId){let emps=employees;const f=$(fId)?.value||'';if(f)emps=emps.filter(e=>e.company===f);if(fLId){const fl=$(fLId)?.value;if(fl!==''&&fl!=null)emps=emps.filter(e=>e.level==fl);}return emps;}
+function renderOv(){const emps=getFilt('fOv','fLv');if(!emps.length){$('statG').innerHTML='';$('ovG').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--tm)"><i class="ti ti-users" style="font-size:36px;display:block;margin-bottom:12px;opacity:.3"></i><p>ยังไม่มีข้อมูลการประเมิน</p></div>';return;}const stars=emps.filter(e=>e.boxNum===9).length,hp=emps.filter(e=>e.boxNum===8).length,attn=emps.filter(e=>[1,2,4].includes(e.boxNum)).length;$('statG').innerHTML=`<div class="stat-card"><div class="stat-num">${emps.length}</div><div class="stat-lbl">พนักงานทั้งหมด</div></div><div class="stat-card" style="border-left:3px solid #639922;border-radius:0 var(--r) var(--r) 0"><div class="stat-num" style="color:#3B6D11">${stars}</div><div class="stat-lbl">ดาวเด่น</div></div><div class="stat-card" style="border-left:3px solid #EF9F27;border-radius:0 var(--r) var(--r) 0"><div class="stat-num" style="color:#BA7517">${hp}</div><div class="stat-lbl">High Potential</div></div><div class="stat-card" style="border-left:3px solid #E24B4A;border-radius:0 var(--r) var(--r) 0"><div class="stat-num" style="color:#A32D2D">${attn}</div><div class="stat-lbl">ต้องดูแลเพิ่ม</div></div>`;$('ovG').innerHTML=BOXES.map(b=>{const list=emps.filter(e=>e.boxNum===b.num);return`<div class="ovc" style="background:${b.bc}CC"><div class="ovc-top"><div><div class="ovc-th" style="color:${b.tc}">${b.th}</div><div class="ovc-en" style="color:${b.tc}">${b.en}</div></div><div class="ovc-cnt" style="color:${b.tc}">${list.length}</div></div><div class="ovc-emps">${list.map(e=>`<div class="echip" style="color:${b.tc}"><div class="ec-av" style="background:${e.levelColor||'rgba(0,0,0,.2)'}">${ini(e.name)}</div>${e.name.split(' ')[0]}</div>`).join('')||`<span style="font-size:10px;opacity:.3;color:${b.tc}">-</span>`}</div></div>`;}).join('');}
+
+// ── Admin ─────────────────────────────────────────────────────
+function renderAdmin(){const emps=getFilt('fAdmin');const pO=PERF_DEF.map(d=>`<option value="${d.s}">${d.s} — ${d.name}</option>`).join('');const qO=POT_DEF.map(d=>`<option value="${d.s}">${d.s} — ${d.name}</option>`).join('');const ep=$('eP2'),eq=$('eQ2');if(ep)ep.innerHTML=pO;if(eq)eq.innerHTML=qO;if(!emps.length){$('adminContent').innerHTML='<div class="empty"><i class="ti ti-users"></i><p>'+(employees.length?'ไม่มีพนักงานในกลุ่มที่เลือก':'ยังไม่มีข้อมูลการประเมิน')+'</p></div>';return;}$('adminContent').innerHTML=`<div class="tbl-wrap"><table class="atbl"><thead><tr><th>รหัส</th><th>ชื่อ</th><th>บริษัท</th><th>ตำแหน่ง</th><th>Level</th><th style="text-align:center">P</th><th style="text-align:center">Q</th><th>Box</th><th>วันที่</th><th></th></tr></thead><tbody>${emps.map(e=>{const box=BOXES.find(b=>b.num===e.boxNum),lv=LV[e.level]||LV[0];return`<tr><td style="color:var(--tm);font-size:12px">${e.empId||'—'}</td><td><strong>${e.name}</strong></td><td style="font-size:12px;color:var(--ts)">${e.company||'-'}</td><td style="color:var(--ts)">${e.role||'-'}</td><td><span style="font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;white-space:nowrap;background:${lv.bg};color:${lv.tc};border:1px solid ${lv.bd}">L${e.level+1} ${lv.name.replace('\n',' ')}</span></td><td style="text-align:center;font-weight:600">${e.perfScore}</td><td style="text-align:center;font-weight:600">${e.potScore}</td><td><span class="bb" style="background:${box.bc}66;color:${box.tc}">Box ${e.boxNum} ${box.en}</span></td><td style="font-size:12px;color:var(--tm)">${e.assessedAt||''}</td><td style="white-space:nowrap"><button class="btn-sm" onclick="openEdit('${e.id}')"><i class="ti ti-edit" style="font-size:11px"></i>แก้ไข</button><button class="btn-sm del" onclick="delEmp('${e.id}')"><i class="ti ti-trash" style="font-size:11px"></i>ลบ</button></td></tr>`;}).join('')}</tbody></table></div>`;}
+function openEdit(id){const emp=employees.find(e=>e.id===id);if(!emp)return;editId=id;$('eId2').value=emp.empId||'';$('eName2').value=emp.name;$('eRole2').value=emp.role||'';$('eDept2').value=emp.dept||'';const cs=$('eCo2');if(cs){cs.innerHTML='<option value="">-</option>'+companies.map(c=>`<option value="${c}">${c}</option>`).join('');cs.value=emp.company||'';}sLvl2=emp.level;renderLvlGrid('lvlGrid2',emp.level,'selLvl2');$('eP2').value=emp.perfScore;$('eQ2').value=emp.potScore;$('editTitle').textContent='แก้ไขข้อมูล: '+emp.name;const p=$('editPanel');p.style.display='block';p.scrollIntoView({behavior:'smooth',block:'start'});}
+function saveEdit(){if(sLvl2===null){alert('กรุณาเลือก Level');return;}const name=$('eName2').value.trim();if(!name){alert('กรุณากรอกชื่อ');return;}const p=parseInt($('eP2').value),q=parseInt($('eQ2').value),bn=gb(p,q),lv=LV[sLvl2];const i=employees.findIndex(e=>e.id===editId);if(i>-1)employees[i]={...employees[i],empId:$('eId2').value.trim(),name,company:$('eCo2').value||'',role:$('eRole2').value.trim(),dept:$('eDept2').value,level:sLvl2,levelName:lv.name.replace('\n',' '),levelColor:lv.bgS,perfScore:p,potScore:q,boxNum:bn,boxLabel:BOXES.find(b=>b.num===bn).en,assessedAt:td()};saveEmpData();toast('แก้ไขเรียบร้อยแล้ว');editId=null;sLvl2=null;$('editPanel').style.display='none';renderAdmin();}
+function cancelEdit(){editId=null;sLvl2=null;$('editPanel').style.display='none';}
+function delEmp(id){const emp=employees.find(e=>e.id===id);if(!emp||!confirm('ลบ "'+emp.name+'" ออกจากระบบ?'))return;employees=employees.filter(e=>e.id!==id);saveEmpData();toast('ลบ "'+emp.name+'" แล้ว');renderAdmin();}
+
+// ── Export ────────────────────────────────────────────────────
+function expJSON(){if(!employees.length){alert('ยังไม่มีข้อมูล');return;}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+JSON.stringify(employees,null,2)],{type:'application/json;charset=utf-8'}));a.download='talent_9box.json';a.click();}
+function expCSV(){if(!employees.length){alert('ยังไม่มีข้อมูล');return;}const h=['รหัส','ชื่อ','บริษัท','ตำแหน่ง','แผนก','Level','Performance','Potential','Box','BoxLabel','วันที่'];const r=employees.map(e=>[e.empId||'',e.name,e.company||'',e.role||'',e.dept||'',e.levelName,e.perfScore,e.potScore,e.boxNum,e.boxLabel,e.assessedAt||''].map(v=>`"${v}"`).join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+[h.join(','),...r].join('\n')],{type:'text/csv;charset=utf-8'}));a.download='talent_9box.csv';a.click();}
+function expPDF(){if(!employees.length){alert('ยังไม่มีข้อมูล');return;}const emps=getFilt('fOv','fLv'),date=td(),fl=$('fOv')?.value?` — ${$('fOv').value}`:'';const stars=emps.filter(e=>e.boxNum===9).length,hp=emps.filter(e=>e.boxNum===8).length,attn=emps.filter(e=>[1,2,4].includes(e.boxNum)).length;const grid=BOXES.map(b=>{const l=emps.filter(e=>e.boxNum===b.num);return`<div style="background:${b.bc}BB;border-radius:8px;padding:10px;min-height:80px;"><div style="display:flex;justify-content:space-between;margin-bottom:5px;"><div><div style="font-size:11px;font-weight:700;color:${b.tc}">${b.th}</div><div style="font-size:10px;color:${b.tc};opacity:.75">${b.en}</div></div><span style="background:rgba(0,0,0,.12);color:${b.tc};border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700">${l.length}</span></div><div style="font-size:11px;color:${b.tc}">${l.map(e=>`<span style="display:inline-block;background:rgba(255,255,255,.65);border-radius:4px;padding:1px 6px;margin:1px">${e.name}</span>`).join('')||'<span style="opacity:.4">-</span>'}</div></div>`;}).join('');const tr=emps.map((e,idx)=>{const box=BOXES.find(b=>b.num===e.boxNum),lv=LV[e.level]||LV[0];return`<tr style="background:${idx%2?'#f9f9f9':'#fff'}"><td style="padding:7px 10px">${e.empId||'—'}</td><td style="padding:7px 10px;font-weight:600">${e.name}</td><td style="padding:7px 10px">${e.company||'-'}</td><td style="padding:7px 10px">${e.role||'-'}</td><td style="padding:7px 10px"><span style="background:${lv.bg};color:${lv.tc};padding:2px 7px;border-radius:10px;font-size:11px;font-weight:600">L${e.level+1}</span></td><td style="padding:7px 10px;text-align:center;font-weight:700">${e.perfScore}</td><td style="padding:7px 10px;text-align:center;font-weight:700">${e.potScore}</td><td style="padding:7px 10px"><span style="background:${box.bc}66;color:${box.tc};padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700">Box ${e.boxNum} ${box.en}</span></td><td style="padding:7px 10px;color:#888">${e.assessedAt||''}</td></tr>`;}).join('');const w=window.open('','_blank');w.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>รายงาน 9-Box</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:sans-serif;padding:32px;color:#1a1a1a;font-size:13px}h1{font-size:20px;font-weight:700;margin-bottom:4px}h2{font-size:14px;font-weight:700;margin:20px 0 10px;border-bottom:1px solid #eee;padding-bottom:6px}.st{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}.sc{background:#f5f5f5;border-radius:8px;padding:12px}.sn{font-size:22px;font-weight:700}.sl{font-size:11px;color:#888}.g9{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}table{width:100%;border-collapse:collapse}th{background:#f0f0f0;padding:8px 10px;font-size:11px;font-weight:700;text-align:left;border-bottom:1px solid #ddd}@media print{body{padding:16px}}</style></head><body><h1>รายงาน Talent 9-Box${fl}</h1><p style="color:#888;margin-bottom:24px">วันที่: ${date} · พนักงาน ${emps.length} คน</p><div class="st"><div class="sc"><div class="sn">${emps.length}</div><div class="sl">พนักงาน</div></div><div class="sc" style="border-left:3px solid #639922"><div class="sn" style="color:#3B6D11">${stars}</div><div class="sl">ดาวเด่น</div></div><div class="sc" style="border-left:3px solid #EF9F27"><div class="sn" style="color:#BA7517">${hp}</div><div class="sl">High Potential</div></div><div class="sc" style="border-left:3px solid #E24B4A"><div class="sn" style="color:#A32D2D">${attn}</div><div class="sl">ต้องดูแลเพิ่ม</div></div></div><h2>9-Box Grid</h2><div style="display:flex;gap:6px;margin-bottom:20px"><div style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;color:#888;display:flex;align-items:center">↑ ศักยภาพ</div><div style="flex:1"><div class="g9">${grid}</div><div style="display:flex;justify-content:space-around;font-size:10px;color:#888;padding:4px 0">ต่ำ/Low(1-3) กลาง/Mid(4-6) สูง/High(7-9)</div><div style="text-align:center;font-size:10px;color:#888">→ Performance</div></div></div><h2>รายชื่อพนักงาน</h2><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>บริษัท</th><th>ตำแหน่ง</th><th>Level</th><th>P</th><th>Q</th><th>Box</th><th>วันที่</th></tr></thead><tbody>${tr}</tbody></table></body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),500);}
+
+// ── Settings ──────────────────────────────────────────────────
+function renderSettings(){const el=$('settingsContent');el.innerHTML=renderDefSec('perf','Performance','ti-chart-bar')+renderDefSec('pot','Potential','ti-rocket')+`<div class="save-bar"><span style="font-size:13px;color:var(--ts)"><i class="ti ti-device-floppy" style="font-size:14px;vertical-align:-2px;margin-right:5px"></i>บันทึกและใช้งานได้ทันที</span><div style="display:flex;gap:8px"><button class="btn btn-ghost" onclick="resetDefs()"><i class="ti ti-refresh"></i>รีเซ็ต</button><button class="btn btn-primary" onclick="applyDefs()"><i class="ti ti-check"></i>บันทึกนิยาม</button></div></div>`;}
+function renderDefSec(dim,label,icon){const defs=dim==='perf'?PERF_DEF:POT_DEF;return`<div class="card" style="margin-bottom:20px"><div class="card-ttl"><i class="ti ${icon}" style="color:var(--ac);font-size:16px"></i>นิยามคะแนน ${label}</div>${ZONES.map(zn=>`<div class="zone-hdr" style="background:${zn.bg};color:${zn.tc}">${zn.label}</div>${zn.s.map(s=>{const d=defs.find(x=>x.s===s),c=ZC[z(s)];return`<div class="def-item" id="${dim}-i-${s}"><div class="def-item-top"><div class="sc-badge" style="background:${c.bc};color:#fff">${s}</div><div style="flex:1"><div class="slabel" style="margin-bottom:5px">ชื่อ/ระดับ</div><input type="text" id="${dim}-n-${s}" value="${d.name}" style="font-size:13px;font-weight:500" oninput="$('${dim}-i-${s}').style.borderColor='#BA7517'"></div></div><div class="def-flds"><div class="def-fr"><span class="def-fl">คำอธิบาย</span><div class="def-fi"><input type="text" id="${dim}-d-${s}" value="${d.desc}" oninput="$('${dim}-i-${s}').style.borderColor='#BA7517'"></div></div><div class="def-fr"><span class="def-fl">ตัวอย่าง</span><div class="bl-row">${[0,1,2].map(bi=>`<div class="bl-inp"><span class="bl-dot">·</span><input type="text" id="${dim}-b${bi}-${s}" value="${d.bullets[bi]||''}" placeholder="ตัวอย่างพฤติกรรม ${bi+1}" oninput="$('${dim}-i-${s}').style.borderColor='#BA7517'"></div>`).join('')}</div></div></div></div>`;}).join('')}`).join('')}</div>`;}
+function applyDefs(){['perf','pot'].forEach(dim=>{const defs=dim==='perf'?PERF_DEF:POT_DEF;defs.forEach(d=>{const n=$(dim+'-n-'+d.s),dc=$(dim+'-d-'+d.s);if(n)d.name=n.value.trim()||d.name;if(dc)d.desc=dc.value.trim()||d.desc;d.bullets=[0,1,2].map(bi=>{const el=$(dim+'-b'+bi+'-'+d.s);return el?el.value.trim():'';});});});document.querySelectorAll('.def-item').forEach(el=>el.style.borderColor='');saveDefs();toast('บันทึกนิยามเรียบร้อยแล้ว');if(sLvl!==null){renderBtns('perf',PERF_DEF,'pRow','pDef');renderBtns('pot',POT_DEF,'qRow','qDef');}}
+function resetDefs(){if(!confirm('รีเซ็ตนิยามทั้งหมด?'))return;PERF_DEF=DP.map(d=>({...d,bullets:[...d.bullets]}));POT_DEF=DQ.map(d=>({...d,bullets:[...d.bullets]}));saveDefs();renderSettings();toast('รีเซ็ตนิยามแล้ว');}
+
+// ── Init ──────────────────────────────────────────────────────
+load();
+renderLvlGrid('lvlGrid',-1,'selLvl');
+$('empChip').textContent=employees.length+' พนักงาน';
+showTab('assess');
+</script>
+</body>
+</html>
